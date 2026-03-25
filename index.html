@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CALQ — Precision calculator with 3 themes, history, keyboard support." />
+  <title>CALQ — Precision Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       THEME TOKENS
+    ============================================================ */
+    [data-theme="dark"] {
+      --bg-scene:           #0f0f0f;
+      --bg-card:            #1a1a1a;
+      --bg-display:         #111111;
+      --bg-num:             #2a2a2a;
+      --bg-num-h:           #363636;
+      --bg-fn:              #333333;
+      --bg-fn-h:            #3f3f3f;
+      --bg-op:              #c8a96e;
+      --bg-op-h:            #d9bb82;
+      --bg-eq:              #c8a96e;
+      --bg-eq-h:            #d9bb82;
+      --txt-result:         #f5f0e8;
+      --txt-expr:           #7a7068;
+      --txt-num:            #f0ebe0;
+      --txt-fn:             #c8a96e;
+      --txt-op:             #1a1a1a;
+      --txt-eq:             #1a1a1a;
+      --txt-brand:          #c8a96e;
+      --txt-meta:           #4a4540;
+      --txt-hint:           #3a3530;
+      --accent:             #c8a96e;
+      --accent-glow:        rgba(200,169,110,0.15);
+      --border:             rgba(255,255,255,0.05);
+      --shadow-card:        0 32px 80px rgba(0,0,0,.6),0 8px 24px rgba(0,0,0,.4);
+      --shadow-btn:         0 2px 8px rgba(0,0,0,.4);
+      --shadow-op:          0 4px 16px rgba(200,169,110,.3);
+      --hist-bg:            #161616;
+      --hist-border:        rgba(255,255,255,0.05);
+      --hist-item:          rgba(255,255,255,0.03);
+      --hist-txt:           #7a7068;
+      --hist-val:           #c8a96e;
+      --pill-on:            #c8a96e;
+      --pill-on-txt:        #1a1a1a;
+      --pill-off-txt:       #4a4540;
+      --kbd-bg:             #252525;
+      --kbd-border:         #333;
+      --r-card:             28px;
+      --r-btn:              16px;
+    }
+    [data-theme="light"] {
+      --bg-scene:           #f0ede8;
+      --bg-card:            #faf8f4;
+      --bg-display:         #f5f2ec;
+      --bg-num:             #ffffff;
+      --bg-num-h:           #f7f5f0;
+      --bg-fn:              #ede9e2;
+      --bg-fn-h:            #e4e0d8;
+      --bg-op:              #2d2926;
+      --bg-op-h:            #3d3532;
+      --bg-eq:              #2d2926;
+      --bg-eq-h:            #3d3532;
+      --txt-result:         #1a1714;
+      --txt-expr:           #a09890;
+      --txt-num:            #2d2926;
+      --txt-fn:             #5a5450;
+      --txt-op:             #faf8f4;
+      --txt-eq:             #faf8f4;
+      --txt-brand:          #2d2926;
+      --txt-meta:           #b0a898;
+      --txt-hint:           #c0b8b0;
+      --accent:             #2d2926;
+      --accent-glow:        rgba(45,41,38,.08);
+      --border:             rgba(0,0,0,.06);
+      --shadow-card:        0 24px 64px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
+      --shadow-btn:         0 2px 8px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+      --shadow-op:          0 4px 16px rgba(0,0,0,.2);
+      --hist-bg:            #f2efe9;
+      --hist-border:        rgba(0,0,0,.06);
+      --hist-item:          rgba(255,255,255,.6);
+      --hist-txt:           #908880;
+      --hist-val:           #2d2926;
+      --pill-on:            #2d2926;
+      --pill-on-txt:        #faf8f4;
+      --pill-off-txt:       #b0a898;
+      --kbd-bg:             #ede9e2;
+      --kbd-border:         #d8d0c8;
+      --r-card:             28px;
+      --r-btn:              16px;
+    }
+    [data-theme="neon"] {
+      --bg-scene:           #03000a;
+      --bg-card:            #07040f;
+      --bg-display:         #050210;
+      --bg-num:             #0d0820;
+      --bg-num-h:           #161030;
+      --bg-fn:              #100c25;
+      --bg-fn-h:            #1a1535;
+      --bg-op:              #6e00ff;
+      --bg-op-h:            #8a22ff;
+      --bg-eq:              #00e5ff;
+      --bg-eq-h:            #33edff;
+      --txt-result:         #e8f0ff;
+      --txt-expr:           #4a3880;
+      --txt-num:            #a090d0;
+      --txt-fn:             #00e5ff;
+      --txt-op:             #ffffff;
+      --txt-eq:             #03000a;
+      --txt-brand:          #6e00ff;
+      --txt-meta:           #2a1860;
+      --txt-hint:           #1a1040;
+      --accent:             #00e5ff;
+      --accent-glow:        rgba(110,0,255,.25);
+      --border:             rgba(110,0,255,.15);
+      --shadow-card:        0 0 0 1px rgba(110,0,255,.2),0 32px 80px rgba(110,0,255,.2);
+      --shadow-btn:         0 2px 12px rgba(110,0,255,.3);
+      --shadow-op:          0 0 24px rgba(110,0,255,.6),0 4px 16px rgba(110,0,255,.4);
+      --hist-bg:            #060312;
+      --hist-border:        rgba(110,0,255,.1);
+      --hist-item:          rgba(110,0,255,.05);
+      --hist-txt:           #4a3880;
+      --hist-val:           #00e5ff;
+      --pill-on:            #6e00ff;
+      --pill-on-txt:        #fff;
+      --pill-off-txt:       #2a1860;
+      --kbd-bg:             #0d0820;
+      --kbd-border:         #2a1860;
+      --r-card:             20px;
+      --r-btn:              12px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg-scene);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: background .25s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 30% 20%, var(--accent-glow), transparent),
+        radial-gradient(ellipse 50% 40% at 80% 80%, var(--accent-glow), transparent);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ============================================================
+       LAYOUT
+    ============================================================ */
+    .scene {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      width: 100%; max-width: 400px;
+    }
+
+    /* ============================================================
+       THEME BAR
+    ============================================================ */
+    .theme-bar {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px 14px;
+    }
+    .brand {
+      font-weight: 800; font-size: 13px; letter-spacing: .22em;
+      color: var(--txt-brand); user-select: none;
+      transition: color .25s;
+    }
+    [data-theme="neon"] .brand { text-shadow: 0 0 12px rgba(110,0,255,.8); }
+
+    .theme-pills {
+      display: flex; gap: 4px;
+      background: var(--bg-fn);
+      border-radius: 100px; padding: 4px;
+      border: 1px solid var(--border);
+      transition: background .25s, border-color .25s;
+    }
+    .theme-pill {
+      background: transparent; color: var(--pill-off-txt);
+      border: none; cursor: pointer;
+      width: 30px; height: 26px; border-radius: 100px;
+      font-size: 14px; display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s, transform .12s;
+      outline: none;
+    }
+    .theme-pill:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+    .theme-pill.active { background: var(--pill-on); color: var(--pill-on-txt); }
+    .theme-pill:active { transform: scale(.9); }
+
+    /* ============================================================
+       CARD
+    ============================================================ */
+    .calc-card {
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: var(--r-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background .25s, box-shadow .25s, border-color .25s;
+      position: relative;
+    }
+
+    /* Neon scanlines */
+    [data-theme="neon"] .calc-card::after {
+      content: '';
+      position: absolute; inset: 0; border-radius: inherit;
+      background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(110,0,255,.018) 3px,rgba(110,0,255,.018) 4px);
+      pointer-events: none; z-index: 10;
+    }
+
+    /* ============================================================
+       DISPLAY
+    ============================================================ */
+    .display {
+      padding: 28px 28px 20px;
+      background: var(--bg-display);
+      border-bottom: 1px solid var(--border);
+      min-height: 148px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      transition: background .25s, border-color .25s;
+    }
+    .expr {
+      font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 300;
+      color: var(--txt-expr); min-height: 22px; text-align: right;
+      letter-spacing: .04em; margin-bottom: 4px; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+      transition: color .25s;
+    }
+    .result {
+      font-family: 'DM Mono', monospace; font-size: 52px; font-weight: 400;
+      color: var(--txt-result); text-align: right; letter-spacing: -.02em; line-height: 1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      transition: color .25s, font-size .08s;
+    }
+    [data-theme="neon"] .result { text-shadow: 0 0 20px rgba(0,229,255,.6),0 0 40px rgba(0,229,255,.2); }
+    .result.sm  { font-size: 38px; }
+    .result.xs  { font-size: 28px; }
+    .result.xxs { font-size: 22px; }
+
+    @keyframes pulse { 0%{opacity:1;transform:scale(1)} 40%{opacity:.6;transform:scale(.97)} 100%{opacity:1;transform:scale(1)} }
+    .result.pulse { animation: pulse .22s ease forwards; }
+
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+    }
+    .display.error { animation: shake .35s ease; }
+
+    .disp-meta {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 12px;
+    }
+    .mode-lbl {
+      font-size: 9px; font-weight: 700; letter-spacing: .25em;
+      color: var(--txt-meta); transition: color .25s;
+    }
+
+    /* ============================================================
+       HISTORY TOGGLE
+    ============================================================ */
+    .hist-toggle {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--txt-meta); font-family: 'Syne', sans-serif;
+      font-size: 9px; font-weight: 700; letter-spacing: .2em;
+      padding: 5px 10px; border-radius: 100px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: color .2s, border-color .2s, background .2s; outline: none;
+    }
+    .hist-toggle:hover,
+    .hist-toggle[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+    .hist-toggle:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+    .hist-icon { display: inline-block; transition: transform .3s; }
+    .hist-toggle[aria-expanded="true"] .hist-icon { transform: rotate(180deg); }
+
+    /* ============================================================
+       HISTORY PANEL
+    ============================================================ */
+    .hist-panel {
+      background: var(--hist-bg);
+      border-bottom: 1px solid var(--hist-border);
+      max-height: 0; overflow: hidden; opacity: 0;
+      transition: max-height .35s cubic-bezier(.4,0,.2,1), opacity .25s;
+      transition: background .25s, border-color .25s,
+                  max-height .35s cubic-bezier(.4,0,.2,1), opacity .25s;
+    }
+    .hist-panel.open { max-height: 220px; opacity: 1; }
+
+    .hist-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px 8px;
+      font-size: 9px; font-weight: 700; letter-spacing: .2em; color: var(--hist-txt);
+    }
+    .hist-clear {
+      background: transparent; border: none; color: var(--hist-txt);
+      font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .15em;
+      cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: color .2s; outline: none;
+    }
+    .hist-clear:hover { color: var(--accent); }
+    .hist-clear:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+    .hist-list {
+      list-style: none; padding: 0 16px 12px;
+      overflow-y: auto; max-height: 170px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .hist-list::-webkit-scrollbar { width: 4px; }
+    .hist-list::-webkit-scrollbar-thumb { background: var(--hist-border); border-radius: 4px; }
+    .hist-empty {
+      font-family: 'DM Mono', monospace; font-size: 12px;
+      color: var(--hist-txt); text-align: center; padding: 16px 0; opacity: .5;
+    }
+    .hist-item {
+      background: var(--hist-item); border-radius: 8px; padding: 8px 12px;
+      cursor: pointer; transition: background .2s;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .hist-item:hover { background: var(--accent-glow); }
+    .hist-item-expr { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--hist-txt); text-align: right; }
+    .hist-item-val  { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--hist-val); text-align: right; transition: color .25s; }
+
+    @keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .hist-item.new { animation: slideIn .2s ease forwards; }
+
+    /* ============================================================
+       BUTTON GRID
+    ============================================================ */
+    .btn-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px; padding: 16px 16px 12px;
+    }
+
+    .btn {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      height: 72px; border: none; border-radius: var(--r-btn);
+      font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 600;
+      cursor: pointer; outline: none; overflow: hidden; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .18s, color .18s, transform .08s, box-shadow .18s;
+      box-shadow: var(--shadow-btn);
+    }
+    .btn:active { transform: scale(.93); }
+    .btn:focus-visible { box-shadow: 0 0 0 3px var(--accent), var(--shadow-btn); }
+
+    .btn-num { background: var(--bg-num); color: var(--txt-num); }
+    .btn-num:hover { background: var(--bg-num-h); }
+
+    .btn-fn  { background: var(--bg-fn);  color: var(--txt-fn); font-size: 16px; letter-spacing: .02em; }
+    .btn-fn:hover  { background: var(--bg-fn-h); }
+
+    .btn-op  { background: var(--bg-op);  color: var(--txt-op); font-size: 24px; box-shadow: var(--shadow-op); }
+    .btn-op:hover  { background: var(--bg-op-h); }
+    .btn-op.active { filter: brightness(1.3); box-shadow: 0 0 0 2px var(--accent), var(--shadow-op); }
+
+    .btn-eq  { background: var(--bg-eq);  color: var(--txt-eq); font-size: 24px; box-shadow: var(--shadow-op); }
+    .btn-eq:hover  { background: var(--bg-eq-h); }
+
+    [data-theme="neon"] .btn-eq { box-shadow: 0 0 20px rgba(0,229,255,.5),0 4px 16px rgba(0,229,255,.3); }
+    [data-theme="neon"] .btn-op { box-shadow: 0 0 20px rgba(110,0,255,.5),0 4px 16px rgba(110,0,255,.3); }
+
+    .btn-wide { grid-column: span 2; justify-content: flex-start; padding-left: 26px; }
+
+    /* Ripple dot */
+    .ripple {
+      position: absolute; width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255,255,255,.2); pointer-events: none;
+      transform: translate(-50%,-50%) scale(0);
+      animation: rippleAnim .45s ease forwards;
+    }
+    @keyframes rippleAnim {
+      to { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+    }
+
+    /* ============================================================
+       KEYBOARD HINT
+    ============================================================ */
+    .kbd-hint {
+      text-align: center; font-family: 'DM Mono', monospace; font-size: 10px;
+      color: var(--txt-hint); padding: 4px 16px 16px; letter-spacing: .05em;
+      transition: color .25s;
+    }
+    kbd {
+      background: var(--kbd-bg); border: 1px solid var(--kbd-border);
+      border-radius: 4px; padding: 1px 5px;
+      font-family: 'DM Mono', monospace; font-size: 9px; color: var(--txt-hint);
+      transition: background .25s, border-color .25s, color .25s;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 400px) {
+      .display { padding: 22px 20px 16px; min-height: 128px; }
+      .result { font-size: 44px; }
+      .result.sm { font-size: 32px; }
+      .result.xs { font-size: 26px; }
+      .btn-grid { gap: 8px; padding: 12px; }
+      .btn { height: 64px; font-size: 18px; }
+      .btn-fn { font-size: 14px; }
+      .btn-op, .btn-eq { font-size: 20px; }
+      .btn-wide { padding-left: 20px; }
+      .kbd-hint { display: none; }
+    }
+    @media (max-width: 320px) {
+      .btn { height: 56px; font-size: 16px; }
+      .result { font-size: 38px; }
+      .btn-grid { gap: 6px; }
+    }
+    @media (min-width: 600px) {
+      .scene { max-width: 420px; }
+      .btn { height: 78px; }
+      .result { font-size: 58px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="scene" role="main">
+
+  <!-- Theme Bar -->
+  <div class="theme-bar" role="toolbar" aria-label="Theme switcher">
+    <span class="brand">CALQ</span>
+    <div class="theme-pills">
+      <button class="theme-pill" data-theme="light" aria-label="Light theme" title="Light">☀</button>
+      <button class="theme-pill" data-theme="dark"  aria-label="Dark theme"  title="Dark">◑</button>
+      <button class="theme-pill" data-theme="neon"  aria-label="Neon theme"  title="Neon">⚡</button>
+    </div>
+  </div>
+
+  <!-- Calculator Card -->
+  <div class="calc-card" role="region" aria-label="Calculator">
+
+    <!-- Display -->
+    <section class="display" aria-live="polite" aria-atomic="true">
+      <div class="expr"   id="expr">  </div>
+      <div class="result" id="result">0</div>
+      <div class="disp-meta">
+        <span class="mode-lbl" id="modeLbl">READY</span>
+        <button class="hist-toggle" id="histToggle" aria-label="Toggle history" aria-expanded="false">
+          <span class="hist-icon">⟳</span> HISTORY
+        </button>
+      </div>
+    </section>
+
+    <!-- History Panel -->
+    <div class="hist-panel" id="histPanel" role="region" aria-label="History">
+      <div class="hist-head">
+        <span>RECENT</span>
+        <button class="hist-clear" id="histClear">CLEAR ALL</button>
+      </div>
+      <ul class="hist-list" id="histList" role="list">
+        <li class="hist-empty">No calculations yet</li>
+      </ul>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-grid" role="group" aria-label="Calculator buttons">
+      <!-- Row 1 -->
+      <button class="btn btn-fn btn-wide" id="btnClear"   aria-label="All clear">AC</button>
+      <button class="btn btn-fn"          data-fn="sign"  aria-label="Toggle sign">+/−</button>
+      <button class="btn btn-fn"          data-fn="pct"   aria-label="Percentage">%</button>
+      <button class="btn btn-op"          data-op="/"     aria-label="Divide">÷</button>
+      <!-- Row 2 -->
+      <button class="btn btn-num" data-d="7">7</button>
+      <button class="btn btn-num" data-d="8">8</button>
+      <button class="btn btn-num" data-d="9">9</button>
+      <button class="btn btn-op"  data-op="*" aria-label="Multiply">×</button>
+      <!-- Row 3 -->
+      <button class="btn btn-num" data-d="4">4</button>
+      <button class="btn btn-num" data-d="5">5</button>
+      <button class="btn btn-num" data-d="6">6</button>
+      <button class="btn btn-op"  data-op="-" aria-label="Subtract">−</button>
+      <!-- Row 4 -->
+      <button class="btn btn-num" data-d="1">1</button>
+      <button class="btn btn-num" data-d="2">2</button>
+      <button class="btn btn-num" data-d="3">3</button>
+      <button class="btn btn-op"  data-op="+" aria-label="Add">+</button>
+      <!-- Row 5 -->
+      <button class="btn btn-num btn-wide" data-d="0" aria-label="0">0</button>
+      <button class="btn btn-num" data-fn="dot"    aria-label="Decimal">.</button>
+      <button class="btn btn-eq"  id="btnEq"       aria-label="Equals">=</button>
+    </div>
+
+    <!-- Hint -->
+    <div class="kbd-hint" aria-hidden="true">
+      <kbd>⌫</kbd> Backspace &nbsp;·&nbsp; <kbd>Esc</kbd> Clear &nbsp;·&nbsp; <kbd>Enter</kbd> Equals
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   STATE
+============================================================ */
+let current    = '0';   // number being typed / shown
+let previous   = '';    // left-hand operand
+let operator   = null;  // '+' | '-' | '*' | '/'
+let waitNext   = false; // true after operator pressed: next digit starts fresh
+let justCalc   = false; // true right after '=' pressed
+let hasDecimal = false;
+let isError    = false;
+
+/* ============================================================
+   ELEMENTS
+============================================================ */
+const elResult = document.getElementById('result');
+const elExpr   = document.getElementById('expr');
+const elMode   = document.getElementById('modeLbl');
+const elDisp   = document.querySelector('.display');
+const elClear  = document.getElementById('btnClear');
+
+/* ============================================================
+   ENGINE
+============================================================ */
+function compute(a, b, op) {
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/':
+      if (b === 0) return null; // division by zero
+      return a / b;
+    default: return b;
+  }
+}
+
+function fmt(n) {
+  if (!isFinite(n)) return 'Error';
+  const r = parseFloat(n.toPrecision(12));
+  if (Number.isInteger(r)) return String(r);
+  return parseFloat(r.toFixed(10)).toString();
+}
+
+/* ============================================================
+   DISPLAY UPDATE
+============================================================ */
+function updateDisplay() {
+  if (isError) return;
+
+  elResult.textContent = current;
+  elExpr.textContent   = buildExpr();
+
+  // Font scaling
+  const len = current.replace(/[-.']/g, '').length;
+  elResult.className = 'result'
+    + (len > 12 ? ' xxs' : len > 9 ? ' xs' : len > 7 ? ' sm' : '');
+
+  // Mode label
+  if (isError) {
+    elMode.textContent = 'ERROR';
+  } else if (operator && waitNext) {
+    elMode.textContent = opSymbol(operator) + ' MODE';
+  } else if (justCalc) {
+    elMode.textContent = 'RESULT';
+  } else {
+    elMode.textContent = 'READY';
+  }
+
+  // AC vs C label
+  const allClear = current === '0' && !operator && !previous;
+  elClear.textContent = allClear ? 'AC' : 'C';
+}
+
+function buildExpr() {
+  if (justCalc)   return elExpr.textContent; // keep "a op b ="
+  if (operator)   return `${previous} ${opSymbol(operator)}`;
+  return '';
+}
+
+function opSymbol(op) {
+  return { '+':'+', '-':'−', '*':'×', '/':'÷' }[op] || op;
+}
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+function inputDigit(d) {
+  if (justCalc || waitNext) {
+    current    = d;
+    hasDecimal = false;
+    justCalc   = false;
+    waitNext   = false;
+  } else {
+    if (current === '0' && d !== '.') {
+      current = d;
+    } else {
+      if (current.replace(/[^0-9]/g,'').length >= 12) return;
+      current += d;
+    }
+  }
+}
+
+function inputDot() {
+  if (justCalc || waitNext) {
+    current    = '0.';
+    hasDecimal = true;
+    justCalc   = false;
+    waitNext   = false;
+    return;
+  }
+  if (hasDecimal) return;
+  current   += '.';
+  hasDecimal = true;
+}
+
+function inputOperator(op) {
+  if (isError) return;
+
+  // Chain: if we already have a pending op and a new number was typed, resolve first
+  if (operator && !waitNext) {
+    const result = compute(parseFloat(previous), parseFloat(current), operator);
+    if (result === null) { showError("Can't divide by 0"); return; }
+    previous = fmt(result);
+    current  = fmt(result);
+  } else {
+    previous = current;
+  }
+
+  operator   = op;
+  waitNext   = true;
+  justCalc   = false;
+  hasDecimal = false;
+  elExpr.textContent = `${previous} ${opSymbol(op)}`;
+
+  // Highlight active op button
+  document.querySelectorAll('.btn-op').forEach(b =>
+    b.classList.toggle('active', b.dataset.op === op)
+  );
+}
+
+function inputEquals() {
+  if (!operator || isError) return;
+  const a = parseFloat(previous);
+  const b = parseFloat(current);
+  const result = compute(a, b, operator);
+  if (result === null) { showError("Can't divide by 0"); return; }
+
+  const formatted = fmt(result);
+  const expr = `${previous} ${opSymbol(operator)} ${current} =`;
+
+  historyAdd(expr, formatted);
+
+  elExpr.textContent = expr;
+  current    = formatted;
+  previous   = formatted;
+  operator   = null;
+  waitNext   = false;
+  justCalc   = true;
+  hasDecimal = formatted.includes('.');
+
+  document.querySelectorAll('.btn-op').forEach(b => b.classList.remove('active'));
+  pulseResult();
+}
+
+function inputClear() {
+  current    = '0';
+  previous   = '';
+  operator   = null;
+  waitNext   = false;
+  justCalc   = false;
+  hasDecimal = false;
+  isError    = false;
+  elExpr.textContent = '';
+  document.querySelectorAll('.btn-op').forEach(b => b.classList.remove('active'));
+}
+
+function inputBackspace() {
+  if (isError || justCalc) { inputClear(); return; }
+  if (waitNext) return; // operator pending, nothing to delete
+  if (current.length <= 1) {
+    current = '0';
+  } else {
+    if (current.slice(-1) === '.') hasDecimal = false;
+    current = current.slice(0, -1);
+  }
+}
+
+function inputSign() {
+  if (current === '0') return;
+  current = current.startsWith('-') ? current.slice(1) : '-' + current;
+}
+
+function inputPct() {
+  const n = parseFloat(current);
+  if (isNaN(n)) return;
+  current    = fmt(n / 100);
+  hasDecimal = current.includes('.');
+}
+
+function showError(msg) {
+  isError = true;
+  elResult.textContent = msg;
+  elExpr.textContent   = '';
+  elMode.textContent   = 'ERROR';
+  elResult.className   = 'result xs';
+  elDisp.classList.add('error');
+  setTimeout(() => elDisp.classList.remove('error'), 400);
+}
+
+function pulseResult() {
+  elResult.classList.remove('pulse');
+  void elResult.offsetWidth;
+  elResult.classList.add('pulse');
+  setTimeout(() => elResult.classList.remove('pulse'), 260);
+}
+
+/* ============================================================
+   HISTORY
+============================================================ */
+const histItems = [];
+const MAX_HIST  = 20;
+
+function historyAdd(expr, val) {
+  histItems.unshift({ expr, val });
+  if (histItems.length > MAX_HIST) histItems.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('histList');
+  if (!histItems.length) {
+    list.innerHTML = '<li class="hist-empty">No calculations yet</li>';
+    return;
+  }
+  list.innerHTML = '';
+  histItems.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className  = 'hist-item' + (i === 0 ? ' new' : '');
+    li.tabIndex   = 0;
+    li.setAttribute('role', 'listitem');
+    li.setAttribute('aria-label', `${item.expr} ${item.val}`);
+    li.innerHTML  = `<div class="hist-item-expr">${esc(item.expr)}</div>
+                     <div class="hist-item-val">${esc(item.val)}</div>`;
+    li.addEventListener('click', () => {
+      current  = item.val;
+      justCalc = true;
+      isError  = false;
+      updateDisplay();
+    });
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); }
+    });
+    list.appendChild(li);
+  });
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ============================================================
+   THEME
+============================================================ */
+(function initTheme() {
+  const saved = localStorage.getItem('calq-theme') || 'dark';
+  applyTheme(saved);
+
+  document.querySelectorAll('.theme-pill').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+  });
+})();
+
+function applyTheme(t) {
+  const valid = ['dark','light','neon'];
+  if (!valid.includes(t)) t = 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('calq-theme', t);
+  document.querySelectorAll('.theme-pill').forEach(b =>
+    b.classList.toggle('active', b.dataset.theme === t)
+  );
+}
+
+/* ============================================================
+   HISTORY PANEL TOGGLE
+============================================================ */
+const histToggle = document.getElementById('histToggle');
+const histPanel  = document.getElementById('histPanel');
+
+histToggle.addEventListener('click', () => {
+  const open = histToggle.getAttribute('aria-expanded') === 'true';
+  histToggle.setAttribute('aria-expanded', String(!open));
+  histPanel.classList.toggle('open', !open);
+});
+
+document.getElementById('histClear').addEventListener('click', () => {
+  histItems.length = 0;
+  renderHistory();
+});
+
+/* ============================================================
+   BUTTON WIRING
+============================================================ */
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', e => {
+    ripple(btn, e);
+    handleBtn(btn);
+  });
+});
+
+function handleBtn(btn) {
+  if (btn.dataset.d    !== undefined) { inputDigit(btn.dataset.d); }
+  else if (btn.dataset.op !== undefined) { inputOperator(btn.dataset.op); }
+  else if (btn.dataset.fn !== undefined) {
+    switch (btn.dataset.fn) {
+      case 'dot':  inputDot();   break;
+      case 'sign': inputSign();  break;
+      case 'pct':  inputPct();   break;
+    }
+  } else if (btn.id === 'btnClear') { inputClear(); }
+  else if (btn.id === 'btnEq')      { inputEquals(); }
+  updateDisplay();
+}
+
+/* ============================================================
+   RIPPLE
+============================================================ */
+function ripple(btn, e) {
+  const r    = btn.getBoundingClientRect();
+  const dot  = document.createElement('span');
+  dot.className = 'ripple';
+  dot.style.left = (e.clientX - r.left) + 'px';
+  dot.style.top  = (e.clientY - r.top)  + 'px';
+  btn.appendChild(dot);
+  setTimeout(() => dot.remove(), 460);
+}
+
+/* ============================================================
+   KEYBOARD
+============================================================ */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+
+  // Map key → action
+  const digits   = '0123456789';
+  const opMap    = { '+':'+', '-':'-', '*':'*', '/':'/' };
+  const k = e.key;
+
+  if (digits.includes(k)) {
+    e.preventDefault(); flashBtn(`[data-d="${k}"]`); inputDigit(k);
+  } else if (opMap[k]) {
+    e.preventDefault(); flashBtn(`[data-op="${opMap[k]}"]`); inputOperator(opMap[k]);
+  } else if (k === '.' || k === ',') {
+    e.preventDefault(); flashBtn('[data-fn="dot"]'); inputDot();
+  } else if (k === 'Enter' || k === '=') {
+    e.preventDefault(); flashBtn('#btnEq'); inputEquals();
+  } else if (k === 'Escape' || k === 'Delete') {
+    e.preventDefault(); flashBtn('#btnClear'); inputClear();
+  } else if (k === 'Backspace') {
+    e.preventDefault(); flashBtn('#btnClear'); inputBackspace();
+  } else if (k === '%') {
+    e.preventDefault(); flashBtn('[data-fn="pct"]'); inputPct();
+  } else {
+    return;
+  }
+
+  updateDisplay();
+});
+
+function flashBtn(selector) {
+  const btn = document.querySelector(selector);
+  if (!btn) return;
+  btn.style.transform = 'scale(.93)';
+  setTimeout(() => btn.style.transform = '', 110);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+updateDisplay();
+</script>
+</body>
+</html>
